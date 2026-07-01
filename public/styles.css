@@ -1031,9 +1031,9 @@ button:disabled {
   background: #eef1f4;
 }
 
-.admin-page.dark-mode .n-column-disabled .number-group-n {
-  border-color: #5d6b7a;
-  background: #26313d;
+.admin-page.dark-mode.n-column-disabled .number-group-n {
+  border-color: #4b5968;
+  background: #171f28;
 }
 
 .number-button.pattern-disabled,
