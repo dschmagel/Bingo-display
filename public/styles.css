@@ -862,7 +862,7 @@ button:disabled {
 .call-history {
   display: grid;
   grid-template-columns: minmax(210px, 0.28fr) minmax(0, 1fr);
-  gap: 16px;
+  gap: clamp(24px, 4vw, 48px);
   align-items: start;
   margin-bottom: 16px;
   border: 1px solid var(--line);
