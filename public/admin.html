@@ -59,13 +59,21 @@
       </section>
 
       <section class="call-history" aria-labelledby="callHistoryTitle">
-        <div class="call-history-header">
-          <h2 id="callHistoryTitle">Last 10 Calls</h2>
-          <p><span id="calledCount">0</span> called</p>
+        <form id="quickCallForm" class="quick-call-form" aria-label="Quick call number">
+          <label for="quickCallInput">Quick Call:</label>
+          <input id="quickCallInput" type="text" inputmode="text" autocomplete="off" placeholder="B7 or 7">
+          <p id="quickCallMessage" class="quick-call-message" aria-live="polite"></p>
+        </form>
+
+        <div class="call-history-content">
+          <div class="call-history-header">
+            <h2 id="callHistoryTitle">Last 10 Calls</h2>
+            <p><span id="calledCount">0</span> called</p>
+          </div>
+          <ol id="callHistoryList" class="call-history-list">
+            <li class="empty-history">No numbers called yet</li>
+          </ol>
         </div>
-        <ol id="callHistoryList" class="call-history-list">
-          <li class="empty-history">No numbers called yet</li>
-        </ol>
       </section>
 
       <section id="numberBoard" class="number-board" aria-label="Bingo number buttons"></section>

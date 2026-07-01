@@ -4,6 +4,9 @@ const numberBoard = document.getElementById("numberBoard");
 const adminCurrentNumber = document.getElementById("adminCurrentNumber");
 const calledCount = document.getElementById("calledCount");
 const callHistoryList = document.getElementById("callHistoryList");
+const quickCallForm = document.getElementById("quickCallForm");
+const quickCallInput = document.getElementById("quickCallInput");
+const quickCallMessage = document.getElementById("quickCallMessage");
 const patternSelect = document.getElementById("patternSelect");
 const displayModeSelect = document.getElementById("displayModeSelect");
 const undoButton = document.getElementById("undoButton");
@@ -26,6 +29,7 @@ const bingoColumns = [
   { letter: "G", start: 46, end: 60 },
   { letter: "O", start: 61, end: 75 }
 ];
+const validBingoNumbers = new Set();
 
 // Create all number buttons once. Socket updates will change their state.
 for (const column of bingoColumns) {
@@ -41,6 +45,7 @@ for (const column of bingoColumns) {
 
   for (let value = column.start; value <= column.end; value += 1) {
     const number = `${column.letter}${value}`;
+    validBingoNumbers.add(number);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "number-button";
@@ -93,6 +98,33 @@ function updateCallHistory(calledNumbers) {
     item.textContent = number;
     callHistoryList.appendChild(item);
   }
+}
+
+function normalizeQuickCallInput(value) {
+  const cleanedValue = value.trim().toUpperCase().replace(/\s+/g, "");
+  const numberOnlyMatch = cleanedValue.match(/^[0-9]{1,2}$/);
+
+  if (numberOnlyMatch) {
+    const numericValue = Number(cleanedValue);
+    const column = bingoColumns.find((bingoColumn) => {
+      return numericValue >= bingoColumn.start && numericValue <= bingoColumn.end;
+    });
+
+    return column ? `${column.letter}${numericValue}` : "";
+  }
+
+  const letterAndNumberMatch = cleanedValue.match(/^([BINGO])([0-9]{1,2})$/);
+
+  if (!letterAndNumberMatch) {
+    return "";
+  }
+
+  return `${letterAndNumberMatch[1]}${Number(letterAndNumberMatch[2])}`;
+}
+
+function setQuickCallMessage(message, isError) {
+  quickCallMessage.textContent = message;
+  quickCallMessage.classList.toggle("error", isError);
 }
 
 function updateNumberButtons(calledNumbers) {
@@ -156,6 +188,28 @@ patternSelect.addEventListener("change", () => {
 
 displayModeSelect.addEventListener("change", () => {
   socket.emit("display:set-mode", displayModeSelect.value);
+});
+
+quickCallForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const number = normalizeQuickCallInput(quickCallInput.value);
+
+  if (!number || !validBingoNumbers.has(number)) {
+    setQuickCallMessage("Enter a valid bingo number, like B7 or 7.", true);
+    quickCallInput.select();
+    return;
+  }
+
+  if (latestCalledNumbers.includes(number)) {
+    setQuickCallMessage(`${number} was already called.`, true);
+    quickCallInput.select();
+    return;
+  }
+
+  socket.emit("number:call", number);
+  quickCallInput.value = "";
+  setQuickCallMessage(`Called ${number}`, false);
 });
 
 setDarkMode(localStorage.getItem(darkModeStorageKey) === "true");

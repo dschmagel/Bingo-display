@@ -860,11 +860,55 @@ button:disabled {
 }
 
 .call-history {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.28fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
   margin-bottom: 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 14px;
   background: var(--panel);
+}
+
+.quick-call-form {
+  display: grid;
+  gap: 8px;
+}
+
+.quick-call-form label {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.quick-call-form input {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 12px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.quick-call-message {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.quick-call-message.error {
+  color: var(--accent);
+}
+
+.call-history-content {
+  min-width: 0;
 }
 
 .call-history-header {
@@ -999,6 +1043,10 @@ button:disabled {
   .pattern-panel {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .call-history {
+    grid-template-columns: 1fr;
   }
 
   .pattern-panel select {
