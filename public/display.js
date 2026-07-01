@@ -21,6 +21,14 @@ const bingoColumns = [
   { letter: "O", start: 61, end: 75 }
 ];
 const bingoLetters = bingoColumns.map((column) => column.letter);
+const patternsWithoutNColumn = new Set([
+  "Corners",
+  "Four Corners or Inner Corners",
+  "X",
+  "Checkbox",
+  "Postage Stamp",
+  "Two Postage Stamps"
+]);
 let fireworksStarted = false;
 let fireworksTimer = null;
 let currentPattern = "Regular Bingo";
@@ -160,7 +168,7 @@ for (let index = 0; index < 25; index += 1) {
 
 for (const column of bingoColumns) {
   const row = document.createElement("div");
-  row.className = "called-board-row";
+  row.className = `called-board-row called-board-row-${column.letter.toLowerCase()}`;
 
   const rowLabel = document.createElement("div");
   rowLabel.className = `called-board-letter called-board-letter-${column.letter.toLowerCase()}`;
@@ -349,6 +357,7 @@ function updateRecentCalls(calledNumbers) {
 
 function updateCalledBoard(calledNumbers) {
   const calledNumberSet = new Set(calledNumbers);
+  calledBoard.classList.toggle("n-column-disabled", patternsWithoutNColumn.has(currentPattern));
 
   document.querySelectorAll(".called-board-ball").forEach((ball) => {
     ball.classList.toggle("called", calledNumberSet.has(ball.dataset.number));

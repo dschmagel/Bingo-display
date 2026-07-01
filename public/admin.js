@@ -21,6 +21,7 @@ const darkModeStorageKey = "bingoAdminDarkMode";
 const totalBingoNumbers = 75;
 let correctionMode = false;
 let latestCalledNumbers = [];
+let currentPattern = "Regular Bingo";
 
 const bingoColumns = [
   { letter: "B", start: 1, end: 15 },
@@ -30,11 +31,19 @@ const bingoColumns = [
   { letter: "O", start: 61, end: 75 }
 ];
 const validBingoNumbers = new Set();
+const patternsWithoutNColumn = new Set([
+  "Corners",
+  "Four Corners or Inner Corners",
+  "X",
+  "Checkbox",
+  "Postage Stamp",
+  "Two Postage Stamps"
+]);
 
 // Create all number buttons once. Socket updates will change their state.
 for (const column of bingoColumns) {
   const group = document.createElement("section");
-  group.className = "number-group";
+  group.className = `number-group number-group-${column.letter.toLowerCase()}`;
 
   const heading = document.createElement("h2");
   heading.textContent = column.letter;
@@ -78,6 +87,14 @@ function setCorrectionMode(isCorrectionMode) {
   correctionModeButton.classList.toggle("active", correctionMode);
   correctionModeButton.setAttribute("aria-pressed", correctionMode ? "true" : "false");
   updateNumberButtons(latestCalledNumbers);
+}
+
+function isNColumnDisabled(pattern) {
+  return patternsWithoutNColumn.has(pattern);
+}
+
+function isNumberDisabledForPattern(number, pattern) {
+  return isNColumnDisabled(pattern) && number.startsWith("N");
 }
 
 function updateCallHistory(calledNumbers) {
@@ -129,24 +146,33 @@ function setQuickCallMessage(message, isError) {
 
 function updateNumberButtons(calledNumbers) {
   const calledNumberSet = new Set(calledNumbers);
+  const nColumnDisabled = isNColumnDisabled(currentPattern);
+
+  document.body.classList.toggle("n-column-disabled", nColumnDisabled);
 
   document.querySelectorAll(".number-button").forEach((button) => {
     const isCalled = calledNumberSet.has(button.dataset.number);
-    button.disabled = isCalled && !correctionMode;
+    const isPatternDisabled = isNumberDisabledForPattern(button.dataset.number, currentPattern);
+    const canCorrectCalledNumber = isCalled && correctionMode;
+    button.disabled = (isPatternDisabled && !canCorrectCalledNumber) || (isCalled && !correctionMode);
     button.classList.toggle("called", isCalled);
+    button.classList.toggle("pattern-disabled", isPatternDisabled);
   });
 }
 
 function updateAdmin(state) {
   latestCalledNumbers = state.calledNumbers;
+  currentPattern = state.pattern || "Regular Bingo";
   adminCurrentNumber.textContent = state.currentNumber || "None";
-  patternSelect.value = state.pattern || "Regular Bingo";
+  patternSelect.value = currentPattern;
   displayModeSelect.value = state.displayMode || "main";
   updateCallHistory(state.calledNumbers);
   updateNumberButtons(state.calledNumbers);
 
   undoButton.disabled = state.calledNumbers.length === 0;
-  randomCallButton.disabled = state.calledNumbers.length >= totalBingoNumbers;
+  randomCallButton.disabled = state.calledNumbers.filter((number) => {
+    return !isNumberDisabledForPattern(number, currentPattern);
+  }).length >= (isNColumnDisabled(currentPattern) ? totalBingoNumbers - 15 : totalBingoNumbers);
   resumeButton.disabled = !state.showBingo;
 }
 
@@ -203,6 +229,12 @@ quickCallForm.addEventListener("submit", (event) => {
 
   if (latestCalledNumbers.includes(number)) {
     setQuickCallMessage(`${number} was already called.`, true);
+    quickCallInput.select();
+    return;
+  }
+
+  if (isNumberDisabledForPattern(number, currentPattern)) {
+    setQuickCallMessage(`N numbers are not used for ${currentPattern}.`, true);
     quickCallInput.select();
     return;
   }

@@ -372,6 +372,11 @@ button:disabled {
   --called-board-color: 255, 216, 77;
 }
 
+.called-board.n-column-disabled .called-board-row-n {
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+
 .pattern-board-panel {
   align-self: start;
   margin-top: clamp(0rem, 2vw, 1.4rem);
@@ -1019,6 +1024,31 @@ button:disabled {
 .correction-mode .number-button.called:hover {
   border-color: #fff0a8;
   background: #5c43a4;
+}
+
+.n-column-disabled .number-group-n {
+  border-color: #9aa6b3;
+  background: #eef1f4;
+}
+
+.admin-page.dark-mode .n-column-disabled .number-group-n {
+  border-color: #5d6b7a;
+  background: #26313d;
+}
+
+.number-button.pattern-disabled,
+.number-button.pattern-disabled.called,
+.correction-mode .number-button.pattern-disabled.called {
+  border-color: #8b97a5;
+  background: #7b8795;
+  color: #e5ebf1;
+  opacity: 0.48;
+}
+
+.number-button.pattern-disabled:hover,
+.correction-mode .number-button.pattern-disabled.called:hover {
+  border-color: #8b97a5;
+  background: #7b8795;
 }
 
 @media (max-width: 900px) {

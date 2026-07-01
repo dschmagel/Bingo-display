@@ -47,6 +47,18 @@ const bingoNumbers = bingoColumns.flatMap((column) => {
 
   return numbers;
 });
+const patternsWithoutNColumn = new Set([
+  "Corners",
+  "Four Corners or Inner Corners",
+  "X",
+  "Checkbox",
+  "Postage Stamp",
+  "Two Postage Stamps"
+]);
+
+function isNumberAllowedForPattern(number, pattern) {
+  return !(patternsWithoutNColumn.has(pattern) && number.startsWith("N"));
+}
 
 // Serve the plain HTML, CSS, and browser JavaScript files from /public.
 // Disable browser caching so display/admin pages pick up style changes quickly.
@@ -102,7 +114,11 @@ io.on("connection", (socket) => {
   socket.emit("state:update", getPublicState());
 
   socket.on("number:call", (number) => {
-    if (!bingoNumbers.includes(number) || gameState.calledNumbers.includes(number)) {
+    if (
+      !bingoNumbers.includes(number) ||
+      gameState.calledNumbers.includes(number) ||
+      !isNumberAllowedForPattern(number, gameState.pattern)
+    ) {
       return;
     }
 
@@ -113,7 +129,7 @@ io.on("connection", (socket) => {
 
   socket.on("number:call-random", () => {
     const remainingNumbers = bingoNumbers.filter((number) => {
-      return !gameState.calledNumbers.includes(number);
+      return !gameState.calledNumbers.includes(number) && isNumberAllowedForPattern(number, gameState.pattern);
     });
 
     if (remainingNumbers.length === 0) {
