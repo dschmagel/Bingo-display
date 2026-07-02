@@ -40,6 +40,10 @@ const defaultSoundSettings = {
   bingoSound: true,
   voiceCall: false
 };
+const defaultWelcomeContent = {
+  title: "Welcome to Bingo Night",
+  message: "Thanks for joining us. Good luck!"
+};
 const soundSettingNames = Object.keys(defaultSoundSettings);
 const bingoColumns = [
   { letter: "B", start: 1, end: 15 },
@@ -97,18 +101,38 @@ app.get("/admin", (req, res) => {
 const gameState = {
   calledNumbers: [],
   showBingo: false,
+  showWelcome: false,
   pattern: "Regular Bingo",
   displayMode: "main",
-  soundSettings: { ...defaultSoundSettings }
+  soundSettings: { ...defaultSoundSettings },
+  welcomeContent: { ...defaultWelcomeContent }
 };
 
 function getDefaultGameState() {
   return {
     calledNumbers: [],
     showBingo: false,
+    showWelcome: false,
     pattern: "Regular Bingo",
     displayMode: "main",
-    soundSettings: { ...defaultSoundSettings }
+    soundSettings: { ...defaultSoundSettings },
+    welcomeContent: { ...defaultWelcomeContent }
+  };
+}
+
+function cleanText(value, fallback, maxLength) {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+
+  const cleanedValue = value.trim();
+  return cleanedValue ? cleanedValue.slice(0, maxLength) : fallback;
+}
+
+function getCleanWelcomeContent(content = {}) {
+  return {
+    title: cleanText(content.title, defaultWelcomeContent.title, 80),
+    message: cleanText(content.message, defaultWelcomeContent.message, 180)
   };
 }
 
@@ -125,8 +149,10 @@ function loadSavedGameState() {
       return bingoNumbers.includes(number) && savedCalledNumbers.indexOf(number) === index;
     });
     gameState.showBingo = savedState.showBingo === true;
+    gameState.showWelcome = savedState.showWelcome === true && !gameState.showBingo;
     gameState.pattern = bingoPatterns.includes(savedState.pattern) ? savedState.pattern : "Regular Bingo";
     gameState.displayMode = displayModes.includes(savedState.displayMode) ? savedState.displayMode : "main";
+    gameState.welcomeContent = getCleanWelcomeContent(savedState.welcomeContent);
     gameState.soundSettings = { ...defaultSoundSettings };
 
     for (const setting of soundSettingNames) {
@@ -159,9 +185,11 @@ function getPublicState() {
     currentNumber,
     previousNumber,
     showBingo: gameState.showBingo,
+    showWelcome: gameState.showWelcome,
     pattern: gameState.pattern,
     displayMode: gameState.displayMode,
-    soundSettings: gameState.soundSettings
+    soundSettings: gameState.soundSettings,
+    welcomeContent: gameState.welcomeContent
   };
 }
 
@@ -186,7 +214,8 @@ io.on("connection", (socket) => {
 
     updateGameState({
       calledNumbers: [...gameState.calledNumbers, number],
-      showBingo: false
+      showBingo: false,
+      showWelcome: false
     });
   });
 
@@ -202,7 +231,8 @@ io.on("connection", (socket) => {
     const randomIndex = Math.floor(Math.random() * remainingNumbers.length);
     updateGameState({
       calledNumbers: [...gameState.calledNumbers, remainingNumbers[randomIndex]],
-      showBingo: false
+      showBingo: false,
+      showWelcome: false
     });
   });
 
@@ -215,14 +245,16 @@ io.on("connection", (socket) => {
       calledNumbers: gameState.calledNumbers.filter((calledNumber) => {
         return calledNumber !== number;
       }),
-      showBingo: false
+      showBingo: false,
+      showWelcome: false
     });
   });
 
   socket.on("game:undo", () => {
     updateGameState({
       calledNumbers: gameState.calledNumbers.slice(0, -1),
-      showBingo: false
+      showBingo: false,
+      showWelcome: false
     });
   });
 
@@ -269,15 +301,41 @@ io.on("connection", (socket) => {
   });
 
   socket.on("game:show-bingo", () => {
-    updateGameState({ showBingo: true });
+    updateGameState({
+      showBingo: true,
+      showWelcome: false
+    });
+  });
+
+  socket.on("welcome:show", () => {
+    updateGameState({
+      showBingo: false,
+      showWelcome: true
+    });
+  });
+
+  socket.on("welcome:hide", () => {
+    updateGameState({ showWelcome: false });
+  });
+
+  socket.on("welcome:update-content", (content) => {
+    updateGameState({
+      welcomeContent: getCleanWelcomeContent(content)
+    });
   });
 
   socket.on("game:resume", () => {
-    updateGameState({ showBingo: false });
+    updateGameState({
+      showBingo: false,
+      showWelcome: false
+    });
   });
 
   socket.on("game:reset", () => {
-    updateGameState(getDefaultGameState());
+    updateGameState({
+      ...getDefaultGameState(),
+      welcomeContent: gameState.welcomeContent
+    });
   });
 });
 

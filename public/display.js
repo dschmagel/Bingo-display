@@ -3,9 +3,12 @@ const socket = io();
 const displayScreen = document.querySelector(".display-screen");
 const numberView = document.getElementById("numberView");
 const bingoView = document.getElementById("bingoView");
+const welcomeView = document.getElementById("welcomeView");
 const fireworks = document.getElementById("fireworks");
 const currentNumberBadge = document.getElementById("currentNumberBadge");
 const currentNumber = document.getElementById("currentNumber");
+const welcomeTitle = document.getElementById("welcomeTitle");
+const welcomeMessage = document.getElementById("welcomeMessage");
 const recentCalls = document.getElementById("recentCalls");
 const calledBoard = document.getElementById("calledBoard");
 const displayPattern = document.getElementById("displayPattern");
@@ -237,6 +240,7 @@ function startFireworks() {
   }
 
   fireworksStarted = true;
+  fireworks.classList.remove("hidden");
 
   function launchRandomFirework() {
     const x = 12 + Math.random() * 76;
@@ -264,6 +268,7 @@ function stopFireworks() {
   fireworksStarted = false;
   window.clearInterval(fireworksTimer);
   fireworksTimer = null;
+  fireworks.classList.add("hidden");
 
   document.querySelectorAll(".firework").forEach((burst) => {
     burst.remove();
@@ -406,13 +411,27 @@ function updateDisplay(state) {
 
   if (state.showBingo) {
     numberView.classList.add("hidden");
+    welcomeView.classList.add("hidden");
     bingoView.classList.remove("hidden");
+    startFireworks();
+    return;
+  }
+
+  if (state.showWelcome) {
+    const welcomeContent = state.welcomeContent || {};
+
+    numberView.classList.add("hidden");
+    bingoView.classList.add("hidden");
+    welcomeView.classList.remove("hidden");
+    welcomeTitle.textContent = welcomeContent.title || "Welcome to Bingo Night";
+    welcomeMessage.textContent = welcomeContent.message || "Thanks for joining us. Good luck!";
     startFireworks();
     return;
   }
 
   stopFireworks();
   bingoView.classList.add("hidden");
+  welcomeView.classList.add("hidden");
   numberView.classList.remove("hidden");
   updateDisplayMode(state.displayMode);
 

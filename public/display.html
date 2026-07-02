@@ -8,6 +8,15 @@
   </head>
   <body class="display-page">
     <main class="display-screen" aria-live="polite">
+      <div id="fireworks" class="fireworks hidden" aria-hidden="true">
+        <span class="loop-firework"></span>
+        <span class="loop-firework"></span>
+        <span class="loop-firework"></span>
+        <span class="loop-firework"></span>
+        <span class="loop-firework"></span>
+        <span class="loop-firework"></span>
+      </div>
+
       <section id="numberView" class="number-view">
         <p class="display-pattern"><span id="displayPattern" class="display-pattern-value">Regular Bingo</span></p>
         <div class="display-content">
@@ -39,15 +48,12 @@
       </section>
 
       <section id="bingoView" class="bingo-view hidden">
-        <div id="fireworks" class="fireworks" aria-hidden="true">
-          <span class="loop-firework"></span>
-          <span class="loop-firework"></span>
-          <span class="loop-firework"></span>
-          <span class="loop-firework"></span>
-          <span class="loop-firework"></span>
-          <span class="loop-firework"></span>
-        </div>
         <h1>BINGO!</h1>
+      </section>
+
+      <section id="welcomeView" class="welcome-view hidden">
+        <h1 id="welcomeTitle">Welcome to Bingo Night</h1>
+        <p id="welcomeMessage">Thanks for joining us. Good luck!</p>
       </section>
 
       <button id="enableAudioButton" class="enable-audio-button hidden" type="button">Enable Display Audio</button>
@@ -55,6 +61,6 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="/bingo-audio.js?v=2026-07-02-admin-audio"></script>
-    <script src="/display.js?v=2026-07-02-display-audio-option"></script>
+    <script src="/display.js?v=2026-07-02-welcome-screen"></script>
   </body>
 </html>

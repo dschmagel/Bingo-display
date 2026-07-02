@@ -19,6 +19,8 @@
         </label>
         <button id="correctionModeButton" class="correction-button" type="button" aria-pressed="false">Correction Mode</button>
         <button id="randomCallButton" class="random-button" type="button">Call Random Number</button>
+        <button id="welcomeButton" class="welcome-button" type="button">Show Welcome</button>
+        <button id="editWelcomeButton" class="secondary-button" type="button">Change Welcome Text</button>
         <button id="undoButton" class="secondary-button" type="button">Undo Last Call</button>
         <button id="bingoButton" class="primary-button" type="button">Show BINGO</button>
         <button id="resumeButton" class="secondary-button" type="button">Resume Game</button>
@@ -97,6 +99,26 @@
         </label>
       </section>
     </main>
+
+    <dialog id="welcomeDialog" class="settings-dialog">
+      <form id="welcomeForm" method="dialog">
+        <div class="dialog-header">
+          <h2>Welcome Screen Text</h2>
+          <button id="closeWelcomeDialogButton" class="dialog-close-button" type="button" aria-label="Close">x</button>
+        </div>
+
+        <label for="welcomeTitleInput">Title</label>
+        <input id="welcomeTitleInput" type="text" maxlength="80">
+
+        <label for="welcomeMessageInput">Message</label>
+        <textarea id="welcomeMessageInput" maxlength="180" rows="4"></textarea>
+
+        <div class="dialog-actions">
+          <button id="cancelWelcomeButton" class="secondary-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save Text</button>
+        </div>
+      </form>
+    </dialog>
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="/bingo-audio.js?v=2026-07-02-admin-audio"></script>

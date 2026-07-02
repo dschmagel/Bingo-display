@@ -16,11 +16,19 @@ const resetButton = document.getElementById("resetButton");
 const darkModeToggle = document.getElementById("darkModeToggle");
 const correctionModeButton = document.getElementById("correctionModeButton");
 const randomCallButton = document.getElementById("randomCallButton");
+const welcomeButton = document.getElementById("welcomeButton");
+const editWelcomeButton = document.getElementById("editWelcomeButton");
 const callSoundToggle = document.getElementById("callSoundToggle");
 const voiceCallToggle = document.getElementById("voiceCallToggle");
 const bingoSoundToggle = document.getElementById("bingoSoundToggle");
 const enableAdminAudioButton = document.getElementById("enableAdminAudioButton");
 const recallNumberButton = document.getElementById("recallNumberButton");
+const welcomeDialog = document.getElementById("welcomeDialog");
+const welcomeForm = document.getElementById("welcomeForm");
+const welcomeTitleInput = document.getElementById("welcomeTitleInput");
+const welcomeMessageInput = document.getElementById("welcomeMessageInput");
+const closeWelcomeDialogButton = document.getElementById("closeWelcomeDialogButton");
+const cancelWelcomeButton = document.getElementById("cancelWelcomeButton");
 const adminAudio = window.createBingoAudioController({
   enableButton: enableAdminAudioButton
 });
@@ -34,6 +42,10 @@ let currentSoundSettings = {
   callSound: true,
   bingoSound: true,
   voiceCall: false
+};
+let currentWelcomeContent = {
+  title: "Welcome to Bingo Night",
+  message: "Thanks for joining us. Good luck!"
 };
 
 const bingoColumns = [
@@ -181,12 +193,18 @@ function updateAdmin(state) {
     ...currentSoundSettings,
     ...(state.soundSettings || {})
   };
+  currentWelcomeContent = {
+    ...currentWelcomeContent,
+    ...(state.welcomeContent || {})
+  };
   adminCurrentNumber.textContent = state.currentNumber || "None";
   patternSelect.value = currentPattern;
   displayModeSelect.value = state.displayMode || "main";
   callSoundToggle.checked = currentSoundSettings.callSound;
   voiceCallToggle.checked = currentSoundSettings.voiceCall;
   bingoSoundToggle.checked = currentSoundSettings.bingoSound;
+  welcomeButton.textContent = state.showWelcome ? "Hide Welcome" : "Show Welcome";
+  welcomeButton.classList.toggle("active", state.showWelcome);
   updateCallHistory(state.calledNumbers);
   updateNumberButtons(state.calledNumbers);
 
@@ -195,7 +213,7 @@ function updateAdmin(state) {
   randomCallButton.disabled = state.calledNumbers.filter((number) => {
     return !isNumberDisabledForPattern(number, currentPattern);
   }).length >= (isNColumnDisabled(currentPattern) ? totalBingoNumbers - 15 : totalBingoNumbers);
-  resumeButton.disabled = !state.showBingo;
+  resumeButton.disabled = !state.showBingo && !state.showWelcome;
 }
 
 undoButton.addEventListener("click", () => {
@@ -228,6 +246,33 @@ correctionModeButton.addEventListener("click", () => {
 
 randomCallButton.addEventListener("click", () => {
   socket.emit("number:call-random");
+});
+
+welcomeButton.addEventListener("click", () => {
+  socket.emit(welcomeButton.classList.contains("active") ? "welcome:hide" : "welcome:show");
+});
+
+editWelcomeButton.addEventListener("click", () => {
+  welcomeTitleInput.value = currentWelcomeContent.title;
+  welcomeMessageInput.value = currentWelcomeContent.message;
+  welcomeDialog.showModal();
+  welcomeTitleInput.focus();
+});
+
+closeWelcomeDialogButton.addEventListener("click", () => {
+  welcomeDialog.close();
+});
+
+cancelWelcomeButton.addEventListener("click", () => {
+  welcomeDialog.close();
+});
+
+welcomeForm.addEventListener("submit", () => {
+  socket.emit("welcome:update-content", {
+    title: welcomeTitleInput.value,
+    message: welcomeMessageInput.value
+  });
+  welcomeDialog.close();
 });
 
 patternSelect.addEventListener("change", () => {
