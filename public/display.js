@@ -13,8 +13,9 @@ const patternBoardTitle = document.getElementById("patternBoardTitle");
 const patternBoard = document.getElementById("patternBoard");
 const patternNotes = document.getElementById("patternNotes");
 const enableAudioButton = document.getElementById("enableAudioButton");
+const displayAudioEnabledByUrl = new URLSearchParams(window.location.search).get("audio") === "1";
 const displayAudio = window.createBingoAudioController({
-  enableButton: enableAudioButton
+  enableButton: displayAudioEnabledByUrl ? enableAudioButton : null
 });
 
 const fireworkColors = ["#ffd84d", "#ff5d73", "#54d6ff", "#7ef0a8", "#c78cff"];
