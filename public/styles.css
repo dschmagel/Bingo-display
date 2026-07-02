@@ -955,10 +955,11 @@ button:disabled {
 }
 
 .pattern-panel {
-  display: flex;
+  display: grid;
+  grid-template-columns: 11rem minmax(260px, 360px);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: start;
+  gap: 18px;
   margin-bottom: 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1267,8 +1268,7 @@ button:disabled {
   }
 
   .pattern-panel {
-    align-items: stretch;
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
   .sound-panel {
