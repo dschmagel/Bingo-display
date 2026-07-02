@@ -27,6 +27,38 @@
     </header>
 
     <main class="admin-main">
+      <section class="call-history" aria-labelledby="callHistoryTitle">
+        <form id="quickCallForm" class="quick-call-form" aria-label="Quick call number">
+          <label for="quickCallInput">Quick Call:</label>
+          <input id="quickCallInput" type="text" inputmode="text" autocomplete="off" placeholder="B7 or 7">
+          <p id="quickCallMessage" class="quick-call-message" aria-live="polite"></p>
+        </form>
+
+        <div class="call-history-content">
+          <div class="call-history-header">
+            <h2 id="callHistoryTitle">Last 10 Calls</h2>
+            <p><span id="calledCount">0</span> called</p>
+          </div>
+          <ol id="callHistoryList" class="call-history-list">
+            <li class="empty-history">No numbers called yet</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="numberBoard" class="number-board" aria-label="Bingo number buttons"></section>
+
+      <section class="pattern-panel" aria-labelledby="displayModeTitle">
+        <label for="displayModeSelect" id="displayModeTitle">Display View</label>
+        <select id="displayModeSelect">
+          <option value="main">Main View</option>
+          <option value="number">Number Only</option>
+          <option value="number-recent">Number + Last 10</option>
+          <option value="pattern">Pattern Board Only</option>
+          <option value="recent">Last 10 Calls Only</option>
+          <option value="board">Game Board</option>
+        </select>
+      </section>
+
       <section class="pattern-panel" aria-labelledby="patternTitle">
         <label for="patternSelect" id="patternTitle">Winning Pattern</label>
         <select id="patternSelect">
@@ -47,18 +79,6 @@
         </select>
       </section>
 
-      <section class="pattern-panel" aria-labelledby="displayModeTitle">
-        <label for="displayModeSelect" id="displayModeTitle">Display View</label>
-        <select id="displayModeSelect">
-          <option value="main">Main View</option>
-          <option value="number">Number Only</option>
-          <option value="number-recent">Number + Last 10</option>
-          <option value="pattern">Pattern Board Only</option>
-          <option value="recent">Last 10 Calls Only</option>
-          <option value="board">Game Board</option>
-        </select>
-      </section>
-
       <section class="sound-panel" aria-labelledby="soundSettingsTitle">
         <h2 id="soundSettingsTitle">Sound</h2>
         <button id="enableAdminAudioButton" class="audio-enable-panel-button" type="button">Enable Admin Audio</button>
@@ -76,26 +96,6 @@
           <span>BINGO fireworks sound</span>
         </label>
       </section>
-
-      <section class="call-history" aria-labelledby="callHistoryTitle">
-        <form id="quickCallForm" class="quick-call-form" aria-label="Quick call number">
-          <label for="quickCallInput">Quick Call:</label>
-          <input id="quickCallInput" type="text" inputmode="text" autocomplete="off" placeholder="B7 or 7">
-          <p id="quickCallMessage" class="quick-call-message" aria-live="polite"></p>
-        </form>
-
-        <div class="call-history-content">
-          <div class="call-history-header">
-            <h2 id="callHistoryTitle">Last 10 Calls</h2>
-            <p><span id="calledCount">0</span> called</p>
-          </div>
-          <ol id="callHistoryList" class="call-history-list">
-            <li class="empty-history">No numbers called yet</li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="numberBoard" class="number-board" aria-label="Bingo number buttons"></section>
     </main>
 
     <script src="/socket.io/socket.io.js"></script>
