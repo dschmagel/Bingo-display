@@ -736,6 +736,25 @@ button:disabled {
   animation: spark-fly 950ms ease-out forwards;
 }
 
+.enable-audio-button {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 10;
+  min-height: 3.2rem;
+  border: 2px solid rgba(255, 216, 77, 0.72);
+  border-radius: 999px;
+  padding: 0 1.35rem;
+  background: rgba(16, 24, 32, 0.9);
+  color: #ffd84d;
+  box-shadow: 0 0 22px rgba(255, 216, 77, 0.28);
+  font-weight: 900;
+}
+
+.enable-audio-button:hover {
+  background: rgba(255, 216, 77, 0.14);
+}
+
 @keyframes firework-pop {
   0% {
     opacity: 0;
@@ -945,6 +964,43 @@ button:disabled {
   border-radius: 8px;
   padding: 14px;
   background: var(--panel);
+}
+
+.sound-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--panel);
+}
+
+.sound-panel h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.sound-panel label {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 12px;
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.sound-panel input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--called);
 }
 
 .pattern-panel label {
@@ -1190,6 +1246,11 @@ button:disabled {
   }
 
   .pattern-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sound-panel {
     align-items: stretch;
     flex-direction: column;
   }

@@ -35,6 +35,12 @@ const displayModes = [
   "number-recent",
   "board"
 ];
+const defaultSoundSettings = {
+  callSound: true,
+  bingoSound: true,
+  voiceCall: false
+};
+const soundSettingNames = Object.keys(defaultSoundSettings);
 const bingoColumns = [
   { letter: "B", start: 1, end: 15 },
   { letter: "I", start: 16, end: 30 },
@@ -92,7 +98,8 @@ const gameState = {
   calledNumbers: [],
   showBingo: false,
   pattern: "Regular Bingo",
-  displayMode: "main"
+  displayMode: "main",
+  soundSettings: { ...defaultSoundSettings }
 };
 
 function getDefaultGameState() {
@@ -100,7 +107,8 @@ function getDefaultGameState() {
     calledNumbers: [],
     showBingo: false,
     pattern: "Regular Bingo",
-    displayMode: "main"
+    displayMode: "main",
+    soundSettings: { ...defaultSoundSettings }
   };
 }
 
@@ -119,6 +127,13 @@ function loadSavedGameState() {
     gameState.showBingo = savedState.showBingo === true;
     gameState.pattern = bingoPatterns.includes(savedState.pattern) ? savedState.pattern : "Regular Bingo";
     gameState.displayMode = displayModes.includes(savedState.displayMode) ? savedState.displayMode : "main";
+    gameState.soundSettings = { ...defaultSoundSettings };
+
+    for (const setting of soundSettingNames) {
+      if (typeof savedState.soundSettings?.[setting] === "boolean") {
+        gameState.soundSettings[setting] = savedState.soundSettings[setting];
+      }
+    }
   } catch (error) {
     console.warn("Could not load saved game state. Starting fresh.");
   }
@@ -145,7 +160,8 @@ function getPublicState() {
     previousNumber,
     showBingo: gameState.showBingo,
     pattern: gameState.pattern,
-    displayMode: gameState.displayMode
+    displayMode: gameState.displayMode,
+    soundSettings: gameState.soundSettings
   };
 }
 
@@ -224,6 +240,19 @@ io.on("connection", (socket) => {
     }
 
     updateGameState({ displayMode });
+  });
+
+  socket.on("sound:update", ({ setting, enabled } = {}) => {
+    if (!soundSettingNames.includes(setting) || typeof enabled !== "boolean") {
+      return;
+    }
+
+    updateGameState({
+      soundSettings: {
+        ...gameState.soundSettings,
+        [setting]: enabled
+      }
+    });
   });
 
   socket.on("game:show-bingo", () => {

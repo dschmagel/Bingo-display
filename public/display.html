@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bingo Display</title>
-    <link rel="stylesheet" href="/styles.css?v=2026-07-02-larger-pattern-notes">
+    <link rel="stylesheet" href="/styles.css?v=2026-07-02-sound-effects">
   </head>
   <body class="display-page">
     <main class="display-screen" aria-live="polite">
@@ -49,9 +49,11 @@
         </div>
         <h1>BINGO!</h1>
       </section>
+
+      <button id="enableAudioButton" class="enable-audio-button hidden" type="button">Enable Audio</button>
     </main>
 
     <script src="/socket.io/socket.io.js"></script>
-    <script src="/display.js?v=2026-07-02-pattern-notes"></script>
+    <script src="/display.js?v=2026-07-02-sound-effects"></script>
   </body>
 </html>

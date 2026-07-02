@@ -16,12 +16,20 @@ const resetButton = document.getElementById("resetButton");
 const darkModeToggle = document.getElementById("darkModeToggle");
 const correctionModeButton = document.getElementById("correctionModeButton");
 const randomCallButton = document.getElementById("randomCallButton");
+const callSoundToggle = document.getElementById("callSoundToggle");
+const voiceCallToggle = document.getElementById("voiceCallToggle");
+const bingoSoundToggle = document.getElementById("bingoSoundToggle");
 
 const darkModeStorageKey = "bingoAdminDarkMode";
 const totalBingoNumbers = 75;
 let correctionMode = false;
 let latestCalledNumbers = [];
 let currentPattern = "Regular Bingo";
+let currentSoundSettings = {
+  callSound: true,
+  bingoSound: true,
+  voiceCall: false
+};
 
 const bingoColumns = [
   { letter: "B", start: 1, end: 15 },
@@ -163,9 +171,16 @@ function updateNumberButtons(calledNumbers) {
 function updateAdmin(state) {
   latestCalledNumbers = state.calledNumbers;
   currentPattern = state.pattern || "Regular Bingo";
+  currentSoundSettings = {
+    ...currentSoundSettings,
+    ...(state.soundSettings || {})
+  };
   adminCurrentNumber.textContent = state.currentNumber || "None";
   patternSelect.value = currentPattern;
   displayModeSelect.value = state.displayMode || "main";
+  callSoundToggle.checked = currentSoundSettings.callSound;
+  voiceCallToggle.checked = currentSoundSettings.voiceCall;
+  bingoSoundToggle.checked = currentSoundSettings.bingoSound;
   updateCallHistory(state.calledNumbers);
   updateNumberButtons(state.calledNumbers);
 
@@ -214,6 +229,27 @@ patternSelect.addEventListener("change", () => {
 
 displayModeSelect.addEventListener("change", () => {
   socket.emit("display:set-mode", displayModeSelect.value);
+});
+
+callSoundToggle.addEventListener("change", () => {
+  socket.emit("sound:update", {
+    setting: "callSound",
+    enabled: callSoundToggle.checked
+  });
+});
+
+voiceCallToggle.addEventListener("change", () => {
+  socket.emit("sound:update", {
+    setting: "voiceCall",
+    enabled: voiceCallToggle.checked
+  });
+});
+
+bingoSoundToggle.addEventListener("change", () => {
+  socket.emit("sound:update", {
+    setting: "bingoSound",
+    enabled: bingoSoundToggle.checked
+  });
 });
 
 quickCallForm.addEventListener("submit", (event) => {
