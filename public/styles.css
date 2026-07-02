@@ -120,12 +120,13 @@ button:disabled {
 }
 
 .display-mode-number .current-number-badge {
-  width: min(74vw, 80vh, 60rem);
-  height: min(74vw, 80vh, 60rem);
+  width: min(82vw, 86vh, 64rem);
+  height: min(82vw, 86vh, 64rem);
+  padding: clamp(2rem, 4vw, 4.2rem);
 }
 
 .display-mode-number .current-number {
-  font-size: clamp(8rem, 25vw, 24rem);
+  font-size: clamp(8rem, 22vw, 22rem);
 }
 
 .display-mode-number .current-number.ready-number {
