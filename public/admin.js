@@ -19,6 +19,10 @@ const randomCallButton = document.getElementById("randomCallButton");
 const callSoundToggle = document.getElementById("callSoundToggle");
 const voiceCallToggle = document.getElementById("voiceCallToggle");
 const bingoSoundToggle = document.getElementById("bingoSoundToggle");
+const enableAdminAudioButton = document.getElementById("enableAdminAudioButton");
+const adminAudio = window.createBingoAudioController({
+  enableButton: enableAdminAudioButton
+});
 
 const darkModeStorageKey = "bingoAdminDarkMode";
 const totalBingoNumbers = 75;
@@ -169,6 +173,7 @@ function updateNumberButtons(calledNumbers) {
 }
 
 function updateAdmin(state) {
+  adminAudio.handleState(state);
   latestCalledNumbers = state.calledNumbers;
   currentPattern = state.pattern || "Regular Bingo";
   currentSoundSettings = {

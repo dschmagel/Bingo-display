@@ -983,6 +983,20 @@ button:disabled {
   font-size: 1.25rem;
 }
 
+.audio-enable-panel-button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 14px;
+  background: #35546f;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.audio-enable-panel-button:hover {
+  background: #263f55;
+}
+
 .sound-panel label {
   min-height: 42px;
   display: inline-flex;
