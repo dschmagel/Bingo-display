@@ -1,4 +1,5 @@
 const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -8,6 +9,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
+const saveDirectory = path.join(__dirname, "data");
+const saveFilePath = path.join(saveDirectory, "game-state.json");
 const bingoPatterns = [
   "Regular Bingo",
   "Hard Line No Space",
@@ -84,13 +87,53 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
-// In-memory game state. This resets whenever the server restarts.
+// Game state lives in memory while the app runs, then saves to disk after changes.
 const gameState = {
   calledNumbers: [],
   showBingo: false,
   pattern: "Regular Bingo",
   displayMode: "main"
 };
+
+function getDefaultGameState() {
+  return {
+    calledNumbers: [],
+    showBingo: false,
+    pattern: "Regular Bingo",
+    displayMode: "main"
+  };
+}
+
+function loadSavedGameState() {
+  if (!fs.existsSync(saveFilePath)) {
+    return;
+  }
+
+  try {
+    const savedState = JSON.parse(fs.readFileSync(saveFilePath, "utf8"));
+    const savedCalledNumbers = Array.isArray(savedState.calledNumbers) ? savedState.calledNumbers : [];
+
+    gameState.calledNumbers = savedCalledNumbers.filter((number, index) => {
+      return bingoNumbers.includes(number) && savedCalledNumbers.indexOf(number) === index;
+    });
+    gameState.showBingo = savedState.showBingo === true;
+    gameState.pattern = bingoPatterns.includes(savedState.pattern) ? savedState.pattern : "Regular Bingo";
+    gameState.displayMode = displayModes.includes(savedState.displayMode) ? savedState.displayMode : "main";
+  } catch (error) {
+    console.warn("Could not load saved game state. Starting fresh.");
+  }
+}
+
+function saveGameState() {
+  fs.mkdirSync(saveDirectory, { recursive: true });
+  fs.writeFileSync(saveFilePath, JSON.stringify(getPublicState(), null, 2));
+}
+
+function updateGameState(changes) {
+  Object.assign(gameState, changes);
+  saveGameState();
+  sendStateToEveryone();
+}
 
 function getPublicState() {
   const currentNumber = gameState.calledNumbers.at(-1) || null;
@@ -110,6 +153,8 @@ function sendStateToEveryone() {
   io.emit("state:update", getPublicState());
 }
 
+loadSavedGameState();
+
 io.on("connection", (socket) => {
   // Send the latest state as soon as a page connects.
   socket.emit("state:update", getPublicState());
@@ -123,9 +168,10 @@ io.on("connection", (socket) => {
       return;
     }
 
-    gameState.calledNumbers.push(number);
-    gameState.showBingo = false;
-    sendStateToEveryone();
+    updateGameState({
+      calledNumbers: [...gameState.calledNumbers, number],
+      showBingo: false
+    });
   });
 
   socket.on("number:call-random", () => {
@@ -138,9 +184,10 @@ io.on("connection", (socket) => {
     }
 
     const randomIndex = Math.floor(Math.random() * remainingNumbers.length);
-    gameState.calledNumbers.push(remainingNumbers[randomIndex]);
-    gameState.showBingo = false;
-    sendStateToEveryone();
+    updateGameState({
+      calledNumbers: [...gameState.calledNumbers, remainingNumbers[randomIndex]],
+      showBingo: false
+    });
   });
 
   socket.on("number:uncall", (number) => {
@@ -148,17 +195,19 @@ io.on("connection", (socket) => {
       return;
     }
 
-    gameState.calledNumbers = gameState.calledNumbers.filter((calledNumber) => {
-      return calledNumber !== number;
+    updateGameState({
+      calledNumbers: gameState.calledNumbers.filter((calledNumber) => {
+        return calledNumber !== number;
+      }),
+      showBingo: false
     });
-    gameState.showBingo = false;
-    sendStateToEveryone();
   });
 
   socket.on("game:undo", () => {
-    gameState.calledNumbers.pop();
-    gameState.showBingo = false;
-    sendStateToEveryone();
+    updateGameState({
+      calledNumbers: gameState.calledNumbers.slice(0, -1),
+      showBingo: false
+    });
   });
 
   socket.on("game:set-pattern", (pattern) => {
@@ -166,8 +215,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    gameState.pattern = pattern;
-    sendStateToEveryone();
+    updateGameState({ pattern });
   });
 
   socket.on("display:set-mode", (displayMode) => {
@@ -175,25 +223,19 @@ io.on("connection", (socket) => {
       return;
     }
 
-    gameState.displayMode = displayMode;
-    sendStateToEveryone();
+    updateGameState({ displayMode });
   });
 
   socket.on("game:show-bingo", () => {
-    gameState.showBingo = true;
-    sendStateToEveryone();
+    updateGameState({ showBingo: true });
   });
 
   socket.on("game:resume", () => {
-    gameState.showBingo = false;
-    sendStateToEveryone();
+    updateGameState({ showBingo: false });
   });
 
   socket.on("game:reset", () => {
-    gameState.calledNumbers = [];
-    gameState.showBingo = false;
-    gameState.pattern = "Regular Bingo";
-    sendStateToEveryone();
+    updateGameState(getDefaultGameState());
   });
 });
 
