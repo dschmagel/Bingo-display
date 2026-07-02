@@ -41,7 +41,7 @@ const defaultSoundSettings = {
   voiceCall: false
 };
 const defaultWelcomeContent = {
-  title: "Welcome to Bingo Night",
+  title: "Bingo Night",
   message: "Thanks for joining us. Good luck!"
 };
 const soundSettingNames = Object.keys(defaultSoundSettings);

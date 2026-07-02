@@ -423,7 +423,7 @@ function updateDisplay(state) {
     numberView.classList.add("hidden");
     bingoView.classList.add("hidden");
     welcomeView.classList.remove("hidden");
-    welcomeTitle.textContent = welcomeContent.title || "Welcome to Bingo Night";
+    welcomeTitle.textContent = welcomeContent.title || "Bingo Night";
     welcomeMessage.textContent = welcomeContent.message || "Thanks for joining us. Good luck!";
     startFireworks();
     return;

@@ -44,7 +44,7 @@ let currentSoundSettings = {
   voiceCall: false
 };
 let currentWelcomeContent = {
-  title: "Welcome to Bingo Night",
+  title: "Bingo Night",
   message: "Thanks for joining us. Good luck!"
 };
 
@@ -203,7 +203,7 @@ function updateAdmin(state) {
   callSoundToggle.checked = currentSoundSettings.callSound;
   voiceCallToggle.checked = currentSoundSettings.voiceCall;
   bingoSoundToggle.checked = currentSoundSettings.bingoSound;
-  welcomeButton.textContent = state.showWelcome ? "Hide Welcome" : "Show Welcome";
+  welcomeButton.textContent = state.showWelcome ? "Hide Announcement" : "Show Announcement";
   welcomeButton.classList.toggle("active", state.showWelcome);
   updateCallHistory(state.calledNumbers);
   updateNumberButtons(state.calledNumbers);
