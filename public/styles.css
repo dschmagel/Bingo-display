@@ -102,6 +102,9 @@ button:disabled {
 .display-mode-recent .display-pattern,
 .display-mode-recent .display-content,
 .display-mode-recent .called-board,
+.display-mode-number-recent .display-pattern,
+.display-mode-number-recent .pattern-board-panel,
+.display-mode-number-recent .called-board,
 .display-mode-board .display-pattern,
 .display-mode-board .display-content,
 .display-mode-board .recent-calls {
@@ -109,7 +112,8 @@ button:disabled {
 }
 
 .display-mode-number .display-content,
-.display-mode-pattern .display-content {
+.display-mode-pattern .display-content,
+.display-mode-number-recent .display-content {
   display: block;
 }
 
@@ -131,6 +135,56 @@ button:disabled {
 
 .display-mode-number .current-number.ready-number {
   font-size: clamp(6rem, 17vw, 15rem);
+}
+
+.display-mode-number-recent .number-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  min-height: 82vh;
+}
+
+.display-mode-number-recent .number-column {
+  display: grid;
+  place-items: center;
+}
+
+.display-mode-number-recent .current-number-badge {
+  width: min(50vw, 78vh, 42rem);
+  height: min(50vw, 78vh, 42rem);
+}
+
+.display-mode-number-recent .current-number {
+  font-size: clamp(6rem, 16vw, 16rem);
+}
+
+.display-mode-number-recent .current-number.ready-number {
+  font-size: clamp(4.5rem, 10vw, 9rem);
+}
+
+.display-mode-number-recent .recent-calls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+  gap: clamp(0.9rem, 2vw, 1.6rem);
+  min-height: 0;
+  margin: 0;
+  width: min(100%, 32rem);
+}
+
+.display-mode-number-recent .recent-call,
+.display-mode-number-recent .recent-call-empty {
+  width: clamp(5.4rem, 8vw, 8rem);
+  min-height: clamp(5.4rem, 8vw, 8rem);
+  justify-self: center;
+  border-width: clamp(0.18rem, 0.4vw, 0.32rem);
+  font-size: clamp(1.55rem, 2.75vw, 2.65rem);
+}
+
+.display-mode-number-recent .recent-call-empty {
+  grid-column: 1 / -1;
+  width: min(100%, 22rem);
 }
 
 .current-number-badge {
@@ -1055,6 +1109,11 @@ button:disabled {
 @media (max-width: 900px) {
   .display-content {
     grid-template-columns: 1fr;
+  }
+
+  .display-mode-number-recent .number-view {
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vh, 2.5rem);
   }
 
   .pattern-board-panel {

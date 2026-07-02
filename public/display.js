@@ -372,6 +372,7 @@ function updateDisplayMode(displayMode) {
     "display-mode-number",
     "display-mode-pattern",
     "display-mode-recent",
+    "display-mode-number-recent",
     "display-mode-board"
   );
   displayScreen.classList.add(`display-mode-${mode}`);

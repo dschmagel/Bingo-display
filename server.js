@@ -29,6 +29,7 @@ const displayModes = [
   "number",
   "pattern",
   "recent",
+  "number-recent",
   "board"
 ];
 const bingoColumns = [
