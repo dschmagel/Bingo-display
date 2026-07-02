@@ -93,6 +93,7 @@ button:disabled {
 
 .display-mode-number .display-pattern,
 .display-mode-number .pattern-board-panel,
+.display-mode-number .pattern-notes-panel,
 .display-mode-number .recent-calls,
 .display-mode-number .called-board,
 .display-mode-pattern .display-pattern,
@@ -104,6 +105,7 @@ button:disabled {
 .display-mode-recent .called-board,
 .display-mode-number-recent .display-pattern,
 .display-mode-number-recent .pattern-board-panel,
+.display-mode-number-recent .pattern-notes-panel,
 .display-mode-number-recent .called-board,
 .display-mode-board .display-pattern,
 .display-mode-board .display-content,
@@ -112,9 +114,16 @@ button:disabled {
 }
 
 .display-mode-number .display-content,
-.display-mode-pattern .display-content,
 .display-mode-number-recent .display-content {
   display: block;
+}
+
+.display-mode-pattern .display-content {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(18rem, 0.8fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 4vw, 4.5rem);
 }
 
 .display-mode-number .number-column {
@@ -446,8 +455,44 @@ button:disabled {
 
 .display-mode-pattern .pattern-board-panel {
   width: min(86vw, 66vh);
-  margin: 0 auto;
+  margin: 0;
   padding: clamp(1.1rem, 2.6vw, 2.4rem);
+}
+
+.pattern-notes-panel {
+  display: none;
+  border: 2px solid rgba(183, 197, 213, 0.36);
+  border-radius: 18px;
+  padding: clamp(1.2rem, 2.4vw, 2rem);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 0 34px rgba(84, 214, 255, 0.12),
+    inset 0 0 28px rgba(255, 255, 255, 0.06);
+  color: #e8f0fa;
+  text-align: left;
+}
+
+.display-mode-pattern .pattern-notes-panel {
+  display: grid;
+  align-content: center;
+  gap: clamp(0.8rem, 1.6vw, 1.2rem);
+  min-height: clamp(14rem, 34vh, 24rem);
+  max-width: 34rem;
+}
+
+.pattern-notes-panel h2 {
+  margin: 0;
+  color: #d7e0ea;
+  font-size: clamp(1.6rem, 3vw, 3rem);
+  font-weight: 900;
+}
+
+.pattern-notes-panel p {
+  margin: 0;
+  color: #c8d3df;
+  font-size: clamp(1.05rem, 1.8vw, 1.55rem);
+  font-weight: 750;
+  line-height: 1.35;
 }
 
 .display-mode-pattern .pattern-board-title {
@@ -1111,6 +1156,10 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
+  .display-mode-pattern .display-content {
+    grid-template-columns: 1fr;
+  }
+
   .display-mode-number-recent .number-view {
     grid-template-columns: 1fr;
     gap: clamp(1.5rem, 4vh, 2.5rem);
@@ -1119,6 +1168,16 @@ button:disabled {
   .pattern-board-panel {
     justify-self: center;
     width: min(100%, 24rem);
+  }
+
+  .display-mode-pattern .pattern-board-panel {
+    width: min(100%, 30rem);
+  }
+
+  .display-mode-pattern .pattern-notes-panel {
+    justify-self: center;
+    min-height: auto;
+    max-width: 30rem;
   }
 
   .admin-header {

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bingo Display</title>
-    <link rel="stylesheet" href="/styles.css?v=2026-06-28-page-modes">
+    <link rel="stylesheet" href="/styles.css?v=2026-07-02-pattern-notes">
   </head>
   <body class="display-page">
     <main class="display-screen" aria-live="polite">
@@ -28,6 +28,11 @@
             </div>
             <div id="patternBoard" class="pattern-board"></div>
           </aside>
+
+          <aside class="pattern-notes-panel" aria-label="Winning pattern notes">
+            <h2>Notes</h2>
+            <p id="patternNotes">Complete any full row, column, or diagonal.</p>
+          </aside>
         </div>
         <div id="recentCalls" class="recent-calls" aria-label="Last 10 called numbers"></div>
         <section id="calledBoard" class="called-board" aria-label="Called balls board"></section>
@@ -47,6 +52,6 @@
     </main>
 
     <script src="/socket.io/socket.io.js"></script>
-    <script src="/display.js?v=2026-06-28-page-modes"></script>
+    <script src="/display.js?v=2026-07-02-pattern-notes"></script>
   </body>
 </html>

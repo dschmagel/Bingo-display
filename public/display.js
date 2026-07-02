@@ -11,6 +11,7 @@ const calledBoard = document.getElementById("calledBoard");
 const displayPattern = document.getElementById("displayPattern");
 const patternBoardTitle = document.getElementById("patternBoardTitle");
 const patternBoard = document.getElementById("patternBoard");
+const patternNotes = document.getElementById("patternNotes");
 
 const fireworkColors = ["#ffd84d", "#ff5d73", "#54d6ff", "#7ef0a8", "#c78cff"];
 const bingoColumns = [
@@ -152,6 +153,23 @@ const patternCells = {
     ...getColumn(4)
   ],
   "Blackout": Array.from({ length: 25 }, (unused, index) => index)
+};
+
+const patternNotesByName = {
+  "Regular Bingo": "Complete any full row, column, or diagonal. The center square is free.",
+  "Hard Line No Space": "Complete any full row, column, or diagonal that does not use the free space.",
+  "Double Bingo": "Complete any two bingo lines at the same time.",
+  "Corners": "Cover all four outside corners.",
+  "Four Corners or Inner Corners": "Cover either the four outside corners or the four inner corners.",
+  "X": "Cover both diagonals. The center free space counts automatically.",
+  "Checkbox": "Cover the checkmark shape shown on the card.",
+  "Postage Stamp": "Cover any 2 by 2 square in one outside corner.",
+  "Two Postage Stamps": "Cover any two corner postage stamps.",
+  "Floating Postage Stamp": "Cover any 2 by 2 square anywhere on the card.",
+  "Floating Two Postage Stamps": "Cover any two non-overlapping 2 by 2 squares anywhere on the card.",
+  "Picture Frame": "Cover the full outside border of the card.",
+  "Box": "Cover any 3 by 3 square anywhere on the card.",
+  "Blackout": "Cover every square on the card."
 };
 
 for (let index = 0; index < 25; index += 1) {
@@ -402,6 +420,7 @@ function updateDisplay(state) {
   currentPattern = nextPattern;
   displayPattern.textContent = currentPattern;
   patternBoardTitle.textContent = state.displayMode === "pattern" ? currentPattern : "Winning Card";
+  patternNotes.textContent = patternNotesByName[currentPattern] || "Match the highlighted winning shape.";
   updatePatternBoard(currentPattern);
   updateRecentCalls(state.calledNumbers);
   updateCalledBoard(state.calledNumbers);
