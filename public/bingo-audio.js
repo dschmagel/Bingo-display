@@ -125,6 +125,16 @@
       });
     }
 
+    function playNumberAudio(number, soundSettings) {
+      if (soundSettings.callSound) {
+        playCallSound();
+      }
+
+      if (soundSettings.voiceCall) {
+        speakNumber(number);
+      }
+    }
+
     function speakNumber(number) {
       if (!audioUnlocked || !("speechSynthesis" in window) || !number) {
         return;
@@ -168,13 +178,7 @@
       updateAudioButton();
 
       if (isNewCall) {
-        if (currentSoundSettings.callSound) {
-          playCallSound();
-        }
-
-        if (currentSoundSettings.voiceCall) {
-          speakNumber(newestNumber);
-        }
+        playNumberAudio(newestNumber, currentSoundSettings);
       }
 
       if (isNewBingo && currentSoundSettings.bingoSound) {
@@ -184,6 +188,19 @@
       hasReceivedState = true;
       previousCalledNumbers = [...calledNumbers];
       previousShowBingo = state.showBingo;
+    }
+
+    function handleRecall({ number, soundSettings } = {}) {
+      if (!number) {
+        return;
+      }
+
+      currentSoundSettings = {
+        ...currentSoundSettings,
+        ...(soundSettings || {})
+      };
+      updateAudioButton();
+      playNumberAudio(number, currentSoundSettings);
     }
 
     if (enableButton) {
@@ -196,6 +213,7 @@
 
     return {
       handleState,
+      handleRecall,
       unlockAudio
     };
   };

@@ -20,6 +20,7 @@ const callSoundToggle = document.getElementById("callSoundToggle");
 const voiceCallToggle = document.getElementById("voiceCallToggle");
 const bingoSoundToggle = document.getElementById("bingoSoundToggle");
 const enableAdminAudioButton = document.getElementById("enableAdminAudioButton");
+const recallNumberButton = document.getElementById("recallNumberButton");
 const adminAudio = window.createBingoAudioController({
   enableButton: enableAdminAudioButton
 });
@@ -190,6 +191,7 @@ function updateAdmin(state) {
   updateNumberButtons(state.calledNumbers);
 
   undoButton.disabled = state.calledNumbers.length === 0;
+  recallNumberButton.disabled = state.calledNumbers.length === 0;
   randomCallButton.disabled = state.calledNumbers.filter((number) => {
     return !isNumberDisabledForPattern(number, currentPattern);
   }).length >= (isNColumnDisabled(currentPattern) ? totalBingoNumbers - 15 : totalBingoNumbers);
@@ -257,6 +259,10 @@ bingoSoundToggle.addEventListener("change", () => {
   });
 });
 
+recallNumberButton.addEventListener("click", () => {
+  socket.emit("sound:recall-number");
+});
+
 quickCallForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -289,3 +295,6 @@ setDarkMode(localStorage.getItem(darkModeStorageKey) === "true");
 setCorrectionMode(false);
 
 socket.on("state:update", updateAdmin);
+socket.on("sound:recall-number", (recall) => {
+  adminAudio.handleRecall(recall);
+});

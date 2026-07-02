@@ -434,6 +434,9 @@ function updateDisplay(state) {
 }
 
 socket.on("state:update", updateDisplay);
+socket.on("sound:recall-number", (recall) => {
+  displayAudio.handleRecall(recall);
+});
 
 window.setInterval(() => {
   patternCycleIndex += 1;

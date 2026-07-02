@@ -255,6 +255,19 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("sound:recall-number", () => {
+    const currentNumber = gameState.calledNumbers.at(-1);
+
+    if (!currentNumber) {
+      return;
+    }
+
+    io.emit("sound:recall-number", {
+      number: currentNumber,
+      soundSettings: gameState.soundSettings
+    });
+  });
+
   socket.on("game:show-bingo", () => {
     updateGameState({ showBingo: true });
   });
