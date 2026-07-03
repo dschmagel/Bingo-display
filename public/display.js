@@ -460,8 +460,7 @@ function updateFullscreenButton() {
     return;
   }
 
-  fullscreenButton.classList.remove("hidden");
-  fullscreenButton.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Enter Fullscreen";
+  fullscreenButton.classList.toggle("hidden", Boolean(document.fullscreenElement));
 }
 
 socket.on("state:update", updateDisplay);
@@ -470,11 +469,6 @@ socket.on("sound:recall-number", (recall) => {
 });
 
 fullscreenButton.addEventListener("click", () => {
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-    return;
-  }
-
   document.documentElement.requestFullscreen();
 });
 
