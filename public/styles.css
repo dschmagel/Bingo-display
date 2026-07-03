@@ -758,10 +758,10 @@ button:disabled {
   animation: spark-fly 950ms ease-out forwards;
 }
 
-.enable-audio-button {
+.enable-audio-button,
+.display-control-button {
   position: fixed;
   right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vw, 2rem);
   z-index: 10;
   min-height: 3.2rem;
   border: 2px solid rgba(255, 216, 77, 0.72);
@@ -773,7 +773,16 @@ button:disabled {
   font-weight: 900;
 }
 
-.enable-audio-button:hover {
+.enable-audio-button {
+  bottom: clamp(1rem, 3vw, 2rem);
+}
+
+.display-control-button {
+  bottom: clamp(4.8rem, 3vw + 3.8rem, 5.8rem);
+}
+
+.enable-audio-button:hover,
+.display-control-button:hover {
   background: rgba(255, 216, 77, 0.14);
 }
 

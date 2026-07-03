@@ -16,7 +16,10 @@ const patternBoardTitle = document.getElementById("patternBoardTitle");
 const patternBoard = document.getElementById("patternBoard");
 const patternNotes = document.getElementById("patternNotes");
 const enableAudioButton = document.getElementById("enableAudioButton");
-const displayAudioEnabledByUrl = new URLSearchParams(window.location.search).get("audio") === "1";
+const fullscreenButton = document.getElementById("fullscreenButton");
+const displayUrlParams = new URLSearchParams(window.location.search);
+const displayAudioEnabledByUrl = displayUrlParams.get("audio") === "1";
+const fullscreenEnabledByUrl = displayUrlParams.get("fullscreen") === "1";
 const displayAudio = window.createBingoAudioController({
   enableButton: displayAudioEnabledByUrl ? enableAudioButton : null
 });
@@ -452,10 +455,31 @@ function updateDisplay(state) {
   updateCalledBoard(state.calledNumbers);
 }
 
+function updateFullscreenButton() {
+  if (!fullscreenEnabledByUrl || !document.fullscreenEnabled) {
+    return;
+  }
+
+  fullscreenButton.classList.remove("hidden");
+  fullscreenButton.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Enter Fullscreen";
+}
+
 socket.on("state:update", updateDisplay);
 socket.on("sound:recall-number", (recall) => {
   displayAudio.handleRecall(recall);
 });
+
+fullscreenButton.addEventListener("click", () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+    return;
+  }
+
+  document.documentElement.requestFullscreen();
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+updateFullscreenButton();
 
 window.setInterval(() => {
   patternCycleIndex += 1;
