@@ -1,0 +1,21 @@
+[Unit]
+Description=Bingo display and private admin
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/apps/bingo-display/current
+Environment=BINGO_SPLIT_MODE=1
+Environment=BINGO_DISPLAY_HOST=192.168.1.55
+Environment=BINGO_DISPLAY_SUBNET=192.168.1.0/24
+Environment=BINGO_DISPLAY_PORT=18765
+Environment=BINGO_ADMIN_PORT=18766
+Environment=BINGO_DATA_DIR=%h/.local/share/bingo-display
+ExecStart=/usr/bin/node %h/apps/bingo-display/current/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

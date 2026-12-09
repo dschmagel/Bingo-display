@@ -1,4 +1,5 @@
-const socket = io();
+// Polling works through the church HTTPS sign-in proxy as well as the SSH tunnel.
+const socket = io({ transports: ["polling"] });
 
 const numberBoard = document.getElementById("numberBoard");
 const adminCurrentNumber = document.getElementById("adminCurrentNumber");

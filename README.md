@@ -51,6 +51,51 @@ For development, this command restarts the server when `server.js` changes:
 npm run dev
 ```
 
+## Outpost At Church
+
+The Outpost installation uses two listeners. ProPresenter reads the display at
+`http://192.168.1.55:18765/display` on the trusted church production network.
+The admin listener stays on Outpost loopback. On the MacBook, run:
+
+```bash
+scripts/outpost-bingo admin
+```
+
+Keep that terminal open; the command opens `http://127.0.0.1:18766/admin`
+on the MacBook once the tunnel responds.
+The SSH key selected by the existing `outpost` alias authenticates the tunnel.
+The display listener cannot send game-changing Socket.IO events. The app's
+autosave lives at `/home/daniel/.local/share/bingo-display/game-state.json` on
+Outpost, outside the replaceable app release.
+
+A separate church-local HTTPS admin service is installed for an iPad on the
+trusted production network at `https://192.168.1.55:18767/admin`. It requires
+the existing Outpost private CA to be trusted on the iPad and a separate Bingo
+passphrase. The certificate, key, and passphrase verifier stay in Outpost's
+manually unlocked protected volume. The service is active on church Ethernet;
+the owner approved and ran the narrow TCP 18767 firewall installer. An iPad
+Safari sign-in on the church network is still pending. The MacBook SSH tunnel
+remains the fallback and does not require the protected volume.
+
+From this project folder on the MacBook:
+
+```bash
+scripts/outpost-bingo deploy   # install the current files and restart the service
+scripts/outpost-bingo status   # service status and local HTTP checks
+scripts/outpost-bingo logs     # live service log
+scripts/outpost-bingo restart  # restart after a problem
+scripts/outpost-bingo stop     # stop after the event if desired
+scripts/outpost-bingo start    # start again
+scripts/outpost-bingo backup   # copy current saved state to ignored outputs/
+scripts/outpost-bingo secure-status   # check church HTTPS admin
+scripts/outpost-bingo secure-restart  # interactive sudo restart after credential unlock
+```
+
+The service is enabled to start at boot. `deploy` copies only app code and its
+pure-JavaScript dependencies; it does not overwrite game state. The church LAN
+display requires a separate, narrow Outpost firewall rule. See the homelab
+Outpost runbook for that rule, current deployment status, and the event test.
+
 ## Stop The App
 
 In the terminal where the app is running, press:

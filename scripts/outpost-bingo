@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+host=outpost
+remote_root=/home/daniel/apps/bingo-display
+admin_port=18766
+
+usage() {
+  cat <<'EOF'
+Usage: scripts/outpost-bingo {deploy|status|start|stop|restart|logs|admin|backup|secure-install|secure-status|secure-restart}
+
+deploy   Copy this working tree to a new Outpost release, then restart and check it
+status   Show service status and local health checks
+start    Start the Outpost service
+stop     Stop the Outpost service
+restart  Restart the Outpost service
+logs     Follow recent service logs
+admin    Open an SSH tunnel; browse http://127.0.0.1:18766/admin on this Mac
+backup   Copy the current saved game into this project's ignored outputs folder
+secure-install  Install church HTTPS admin after separate firewall approval (interactive sudo)
+secure-status   Check the separate church HTTPS admin service
+secure-restart  Restart the church HTTPS admin service (interactive Outpost sudo)
+EOF
+}
+
+case "${1:-}" in
+  deploy)
+    if find "$project_root/node_modules" -name '*.node' -print -quit | grep -q .; then
+      echo "Refusing to copy native Mac modules to Linux" >&2
+      exit 1
+    fi
+    release_id=$(date -u +%Y%m%dT%H%M%SZ)
+    package=$(mktemp "${TMPDIR:-/tmp}/bingo-outpost.XXXXXXXX.tar.gz")
+    trap 'rm -f "$package"' EXIT
+    previous=$(ssh "$host" "readlink '$remote_root/current' || true")
+    COPYFILE_DISABLE=1 tar --no-xattrs -C "$project_root" -czf "$package" \
+      server.js secure-admin.js public package.json pnpm-lock.yaml node_modules outpost
+    ssh "$host" "mkdir -p '$remote_root/releases/$release_id' /home/daniel/.local/share/bingo-display /home/daniel/.config/systemd/user"
+    ssh "$host" "tar -xzf - -C '$remote_root/releases/$release_id'" < "$package"
+    ssh "$host" "node --check '$remote_root/releases/$release_id/server.js' && node --check '$remote_root/releases/$release_id/secure-admin.js' && cd '$remote_root/releases/$release_id' && node -e 'require(\"express\"); require(\"socket.io\")'"
+    ssh "$host" "ln -sfnT 'releases/$release_id' '$remote_root/current' && cp '$remote_root/releases/$release_id/outpost/bingo.service' /home/daniel/.config/systemd/user/bingo.service && systemctl --user daemon-reload && systemctl --user enable --now bingo.service && systemctl --user restart bingo.service"
+    sleep 1
+    if ! "$0" status; then
+      echo "New release failed its checks; restoring previous release" >&2
+      if [[ -n "$previous" ]]; then
+        ssh "$host" "ln -sfnT '$previous' '$remote_root/current' && cp '$remote_root/$previous/outpost/bingo.service' /home/daniel/.config/systemd/user/bingo.service && systemctl --user daemon-reload && systemctl --user restart bingo.service"
+      else
+        ssh "$host" 'systemctl --user stop bingo.service'
+      fi
+      exit 1
+    fi
+    ;;
+  status)
+    ssh "$host" 'systemctl --user --no-pager --plain status bingo.service; curl --fail --silent --output /dev/null --write-out "Admin HTTP %{http_code}\n" http://127.0.0.1:18766/admin; curl --fail --silent --output /dev/null --write-out "Display HTTP %{http_code}\n" http://192.168.1.55:18765/display'
+    ;;
+  start|stop|restart)
+    ssh "$host" "systemctl --user $1 bingo.service"
+    ;;
+  logs)
+    ssh -t "$host" 'journalctl --user -u bingo.service -n 50 -f'
+    ;;
+  admin)
+    admin_url="http://127.0.0.1:${admin_port}/admin"
+    ssh -N -o ExitOnForwardFailure=yes -L "127.0.0.1:${admin_port}:127.0.0.1:${admin_port}" "$host" &
+    tunnel_pid=$!
+    trap 'kill "$tunnel_pid" 2>/dev/null || true' EXIT
+    ready=0
+    for attempt in {1..40}; do
+      if curl --silent --fail --max-time 1 --output /dev/null "$admin_url"; then
+        ready=1
+        break
+      fi
+      if ! kill -0 "$tunnel_pid" 2>/dev/null; then
+        break
+      fi
+      sleep 0.5
+    done
+    if [[ "$ready" != 1 ]]; then
+      echo "Could not open the admin tunnel. Check Tailscale, the outpost SSH login, and local port ${admin_port}." >&2
+      exit 1
+    fi
+    echo "Admin tunnel ready: $admin_url"
+    echo "Keep this Terminal window open. Press Ctrl+C when finished."
+    open "$admin_url"
+    wait "$tunnel_pid"
+    ;;
+  backup)
+    mkdir -p "$project_root/outputs"
+    backup_path="$project_root/outputs/outpost-game-$(date -u +%Y%m%dT%H%M%SZ).json"
+    temporary_path="${backup_path}.tmp"
+    trap 'rm -f "$temporary_path"' EXIT
+    ssh "$host" 'cat /home/daniel/.local/share/bingo-display/game-state.json' > "$temporary_path"
+    node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$temporary_path"
+    chmod 600 "$temporary_path"
+    mv "$temporary_path" "$backup_path"
+    echo "Saved $backup_path"
+    ;;
+  secure-status)
+    ssh "$host" 'systemctl --no-pager --plain status bingo-secure-admin.service'
+    ;;
+  secure-install)
+    ssh -t "$host" 'sudo bash /home/daniel/apps/bingo-display/current/outpost/install_secure_admin.sh'
+    ;;
+  secure-restart)
+    ssh -t "$host" 'sudo systemctl restart bingo-secure-admin.service && sudo systemctl --no-pager --plain status bingo-secure-admin.service'
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac

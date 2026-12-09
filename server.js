@@ -2,14 +2,31 @@ const path = require("path");
 const fs = require("fs");
 const express = require("express");
 const http = require("http");
+const net = require("net");
 const { Server } = require("socket.io");
 
+const splitMode = process.env.BINGO_SPLIT_MODE === "1";
+const displayHost = process.env.BINGO_DISPLAY_HOST || "127.0.0.1";
+const displayPort = Number(process.env.BINGO_DISPLAY_PORT || 18765);
+const adminPort = Number(process.env.BINGO_ADMIN_PORT || 18766);
+const displaySubnet = process.env.BINGO_DISPLAY_SUBNET;
+const allowedDisplaySources = new net.BlockList();
+if (splitMode) {
+  const match = displaySubnet?.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+  if (!match || net.isIP(match[1]) !== 4 || Number(match[2]) > 32) {
+    throw new Error("BINGO_DISPLAY_SUBNET must be an IPv4 CIDR");
+  }
+  allowedDisplaySources.addSubnet(match[1], Number(match[2]), "ipv4");
+}
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+const adminApp = splitMode ? express() : app;
+const adminServer = splitMode ? http.createServer(adminApp) : server;
+const adminIo = splitMode ? new Server(adminServer) : io;
 
 const PORT = process.env.PORT || 3000;
-const saveDirectory = path.join(__dirname, "data");
+const saveDirectory = process.env.BINGO_DATA_DIR || path.join(__dirname, "data");
 const saveFilePath = path.join(saveDirectory, "game-state.json");
 const bingoPatterns = [
   "Regular Bingo",
@@ -76,13 +93,31 @@ function isNumberAllowedForPattern(number, pattern) {
 
 // Serve the plain HTML, CSS, and browser JavaScript files from /public.
 // Disable browser caching so display/admin pages pick up style changes quickly.
-app.use(express.static(path.join(__dirname, "public"), {
+const staticOptions = {
   etag: false,
   lastModified: false,
   setHeaders: (res) => {
     res.setHeader("Cache-Control", "no-store");
   }
-}));
+};
+if (splitMode) {
+  app.use((req, res, next) => {
+    if (!allowedDisplaySources.check(req.socket.remoteAddress, "ipv4")) {
+      res.sendStatus(403);
+      return;
+    }
+    next();
+  });
+  for (const asset of ["display.js", "styles.css", "bingo-audio.js"]) {
+    app.get(`/${asset}`, (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.sendFile(path.join(__dirname, "public", asset));
+    });
+  }
+  adminApp.use(express.static(path.join(__dirname, "public"), staticOptions));
+} else {
+  app.use(express.static(path.join(__dirname, "public"), staticOptions));
+}
 
 // Keep route names friendly and explicit for the two app pages.
 app.get("/", (req, res) => {
@@ -93,9 +128,12 @@ app.get("/display", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "display.html"));
 });
 
-app.get("/admin", (req, res) => {
+adminApp.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
+
+// In split mode, the church LAN listener serves display assets and state only.
+// The admin page and every game-changing Socket.IO event stay on loopback.
 
 // Game state lives in memory while the app runs, then saves to disk after changes.
 const gameState = {
@@ -167,7 +205,9 @@ function loadSavedGameState() {
 
 function saveGameState() {
   fs.mkdirSync(saveDirectory, { recursive: true });
-  fs.writeFileSync(saveFilePath, JSON.stringify(getPublicState(), null, 2));
+  const temporaryPath = `${saveFilePath}.${process.pid}.tmp`;
+  fs.writeFileSync(temporaryPath, JSON.stringify(getPublicState(), null, 2));
+  fs.renameSync(temporaryPath, saveFilePath);
 }
 
 function updateGameState(changes) {
@@ -195,11 +235,27 @@ function getPublicState() {
 
 function sendStateToEveryone() {
   io.emit("state:update", getPublicState());
+  if (splitMode) {
+    adminIo.emit("state:update", getPublicState());
+  }
 }
 
 loadSavedGameState();
 
-io.on("connection", (socket) => {
+if (splitMode) {
+  io.use((socket, next) => {
+    if (!allowedDisplaySources.check(socket.handshake.address, "ipv4")) {
+      next(new Error("Display source denied"));
+      return;
+    }
+    next();
+  });
+  io.on("connection", (socket) => {
+    socket.emit("state:update", getPublicState());
+  });
+}
+
+adminIo.on("connection", (socket) => {
   // Send the latest state as soon as a page connects.
   socket.emit("state:update", getPublicState());
 
@@ -298,6 +354,12 @@ io.on("connection", (socket) => {
       number: currentNumber,
       soundSettings: gameState.soundSettings
     });
+    if (splitMode) {
+      adminIo.emit("sound:recall-number", {
+        number: currentNumber,
+        soundSettings: gameState.soundSettings
+      });
+    }
   });
 
   socket.on("game:show-bingo", () => {
@@ -339,6 +401,20 @@ io.on("connection", (socket) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`Bingo Display is running at http://localhost:${PORT}`);
-});
+if (splitMode) {
+  if (!Number.isInteger(displayPort) || !Number.isInteger(adminPort) ||
+      displayPort < 1 || displayPort > 65535 || adminPort < 1 || adminPort > 65535 ||
+      displayPort === adminPort) {
+    throw new Error("Invalid Bingo display/admin ports");
+  }
+  server.listen(displayPort, displayHost, () => {
+    console.log(`Bingo display listening on ${displayHost}:${displayPort}`);
+  });
+  adminServer.listen(adminPort, "127.0.0.1", () => {
+    console.log(`Bingo admin listening on 127.0.0.1:${adminPort}`);
+  });
+} else {
+  server.listen(PORT, () => {
+    console.log(`Bingo Display is running at http://localhost:${PORT}`);
+  });
+}

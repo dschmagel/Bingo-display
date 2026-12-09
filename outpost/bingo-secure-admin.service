@@ -1,0 +1,33 @@
+[Unit]
+Description=Authenticated church LAN Bingo admin
+After=network-online.target
+Wants=network-online.target
+ConditionPathIsMountPoint=/run/sunday-dashboard-bridge
+
+[Service]
+Type=simple
+User=daniel
+Group=daniel
+WorkingDirectory=/home/daniel/apps/bingo-display/current
+Environment=BINGO_HTTPS_BIND_HOST=192.168.1.55
+Environment=BINGO_HTTPS_PORT=18767
+Environment=BINGO_HTTPS_ORIGIN=https://192.168.1.55:18767
+Environment=BINGO_HTTPS_SUBNET=192.168.1.0/24
+Environment=BINGO_ADMIN_PORT=18766
+Environment=BINGO_TLS_CERT=%d/tls.crt
+Environment=BINGO_TLS_KEY=%d/tls.key
+Environment=BINGO_AUTH_FILE=%d/bingo-auth.json
+LoadCredential=tls.crt:/run/sunday-dashboard-bridge/tls.crt
+LoadCredential=tls.key:/run/sunday-dashboard-bridge/tls.key
+LoadCredential=bingo-auth.json:/run/sunday-dashboard-bridge/bingo-auth.json
+ExecStart=/usr/bin/node /home/daniel/apps/bingo-display/current/secure-admin.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
